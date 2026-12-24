@@ -124,7 +124,3 @@ The saved notebook includes the plots and outputs. To rerun the analysis, place 
 python -m pip install -r requirements.txt
 jupyter notebook scripts/HW2.ipynb
 ```
-
-Run the cells in order. The full t-SNE calculation may take several minutes and requires several GB of memory.
-
-The [report](report.pdf) also derives when a *peristimulus time histogram (PSTH)* preserves the information needed to estimate firing rates. The notebook includes code for spike validation, category decoding and phase–amplitude coupling. The required reference times, population recordings and stimulus labels were unavailable, so those sections have **no experimental results**.

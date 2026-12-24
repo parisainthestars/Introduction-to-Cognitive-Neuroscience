@@ -9,9 +9,6 @@ Assignment 4 · Parisa Mohammadi
 
 I reconstructed a visual field experiment and tested whether a **general linear model (GLM)** could recover two responses I placed on opposite sides of the brain. Before I accounted for the noise, much of the image appeared to respond more strongly to the left visual field. After adjustment, each region responded more strongly to the visual field on the opposite side, as I had programmed it to do.
 
-> **Data note**  
-> The course materials provided the task timing but no participant scans. I used the MNI152 anatomical template and simulated all functional signals. The maps below show how the analysis performed on known inputs. They cannot establish a participant’s activation pattern.
-
 ---
 
 ## Experiment Overview
@@ -155,7 +152,3 @@ From this project folder, use **Python 3.12** and run
 python -m pip install -r requirements.txt
 jupyter notebook scripts/HW4.ipynb
 ```
-
-Leave `mode='simulation'` in the first code cell and run the cells in order. The notebook uses Nilearn’s MNI152 template and a fixed random seed. It saves the figures in [plots/simulation/](plots/simulation/) and the CSV tables and NIfTI maps in [results/simulation/](results/simulation/).
-
-The saved outputs are included. The optional `subject` mode requires participant scans, confound files and aligned LGN masks for the bilateral analysis.
