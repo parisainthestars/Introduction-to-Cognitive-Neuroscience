@@ -67,6 +67,7 @@ Choosing the second identity counted as a hit at positive levels and a false ala
 
 With only two choices and no confidence ratings, I had one observed ROC point. Connecting it to (0, 0) and (1, 1) gives
 
+<<<<<<< HEAD
 ```math
 \mathrm{AUC}=\frac{1+H-F}{2}
 ```
@@ -132,3 +133,36 @@ jupyter notebook scripts/HW1.ipynb
 ```
 
 Run the cells in order. The notebook reads [data/](data/) and writes figures to [plots/](plots/) and tables to [results/](results/). The saved outputs are included. Only the follow-up experiment requires PsychoPy Standalone.
+=======
+## 4. [fMRI Signal Processing and Analysis](fMRI-Signal-Processing-and-Analysis/)
+
+*Can a model recover a visual response when an unrelated signal follows the timing of the task?*
+
+The participant scans were unavailable, so I reconstructed the task schedule and **simulated the functional signals** on the MNI152 anatomical template. I gave two test regions opposite visual field preferences and fitted a general linear model (GLM) to see whether I could recover them.
+
+<p align="center">
+  <img src="fMRI-Signal-Processing-and-Analysis/plots/simulation/adjustment.png" alt="Simulated left-minus-right visual field contrast before and after adjusting for a task-correlated nuisance signal" width="720">
+</p>
+
+<p align="center">
+  <em>Figure 4. The widespread red background largely disappears after adjustment. The two test regions then show the opposite responses I built into the simulation.</em>
+</p>
+
+### What I Learned
+
+- **Timing and confounds.** I learned to model the delayed blood oxygen level-dependent (BOLD) response. Fitting the same data with and without nuisance predictors showed me how easily an unrelated signal could distort the map.
+- **Spatial accuracy.** Both detected clusters covered all 33 voxels in their target regions, yet only **12.2% and 14.9%** of the clusters lay inside those regions. I learned to measure both target coverage and spread beyond the target.
+
+---
+
+## Running the Notebooks
+
+I used **Python 3.12**. For example, to run the EEG project from the repository root, use
+
+```bash
+cd EEG-Signal-Processing-and-Decoding
+python -m pip install -r requirements.txt
+jupyter notebook scripts/HW3.ipynb
+```
+
+>>>>>>> 0021fb93d0c58e4e4b7269d6868e837cb7a12797
