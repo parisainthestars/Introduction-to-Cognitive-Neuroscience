@@ -146,7 +146,3 @@ From this project folder, use **Python 3.12** and run
 python -m pip install -r requirements.txt
 jupyter notebook scripts/HW3.ipynb
 ```
-
-Run the cells in order. The notebook uses the filtered EEG epochs and precomputed model comparisons in [data/](data/), so the main analysis runs offline. It writes the figures to [plots/](plots/) and the numerical results to [results/](results/).
-
-To repeat preprocessing from the [original recordings](https://drive.google.com/drive/folders/1s98k8tObTwOhbjXk30eyIzjKUb8ptqNt), place `sub01.mat` through `sub10.mat` in `data/`. The notebook uses each raw file in preference to its cached epochs. The optional [feature extraction script](scripts/features.py) requires PyTorch, Pillow, the candidate images and the pretrained CORnet-S weights.
