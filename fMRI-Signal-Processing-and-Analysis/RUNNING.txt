@@ -1,0 +1,29 @@
+Assignment 4 | Hands-on fMRI | Parisa Mohammadi | 810101509
+
+The course ZIP contains only the starter notebook. The linked course page
+https://bcolabcourses.github.io/ICNSpring2025/assignments/HW4
+uses a placeholder for the scan download. All participant-dependent results
+here are simulated. No subject activation or layer localization is claimed.
+
+Open report.pdf. To compile report.tex, use pdfLaTeX twice from the extracted
+root. Keep the seal and plots in their current locations.
+Run scripts/HW4.ipynb from scripts/ or the extracted root. The default uses
+the MNI152 template in Nilearn and a seeded artificial BOLD slab. The notebook
+includes the code, computed tables, six figures and interpretation. CSV and
+NIfTI outputs are in results/simulation/. The volume-level event and worksheet
+matrices follow the starter. The fitted designs preserve exact onset times
+and use rest as the reference. Direction names indicate the positive field.
+
+For actual participant analysis, place the following files under data/:
+sub-05_desc-brain.nii.gz
+sub-05_task-rest_run-1_space-T1w_desc-preproc_bold.nii.gz
+sub-05_task-rest_run-1_desc-confounds_timeseries.tsv
+lh_LGN.nii.gz and rh_LGN.nii.gz (required for bilateral masks)
+main.nii.gz (250-volume bonus task, optional)
+main_confounds.tsv (optional bonus confounds with the same columns)
+Confirm anatomical alignment, scan timing and actual stimulus order, especially
+the first Magno onset, before changing mode to 'subject' in the first cell.
+The notebook searches recursively for localizer files. The main files should
+be directly in data/. Run all cells. Results and figures go into separate
+subject directories. The current report describes the simulation and would
+need revision after a measured run.

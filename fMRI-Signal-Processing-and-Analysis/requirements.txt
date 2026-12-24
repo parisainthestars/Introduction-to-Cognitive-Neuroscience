@@ -1,0 +1,7 @@
+nilearn==0.14.1
+nibabel
+scipy
+numpy
+pandas
+matplotlib
+jupyter

@@ -1,0 +1,97 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=22mm,headheight=15pt]{geometry}
+\usepackage{amsmath,graphicx,xcolor,booktabs,fancyhdr}
+\definecolor{jade}{HTML}{008857}
+\setlength{\parindent}{0pt}\setlength{\parskip}{5pt}
+\pagestyle{fancy}\fancyhf{}\fancyhead[L]{\small Introduction to Cognitive Science}\fancyhead[R]{\small Assignment 4 \quad / \quad \thepage}
+\fancyfoot[C]{\footnotesize Parisa Mohammadi \quad 810101509 \qquad Simulation study \qquad Summer 1404}
+\newcommand{\band}[1]{\par\medskip\noindent\colorbox{jade!10}{\parbox{\dimexpr\linewidth-2\fboxsep}{\large\bfseries #1}}\par}
+\newcommand{\topic}[1]{\par\textbf{#1}\enspace}
+\newcommand{\plotfile}[4]{\begin{figure}[h!]\centering\includegraphics[width=#1\linewidth]{plots/simulation/#2.png}\caption{#3}\label{#4}\end{figure}}
+\begin{document}
+\thispagestyle{empty}
+\begin{minipage}{.72\linewidth}\centering
+{\color{jade}\Huge\scshape Introduction to\\ Cognitive Science}\par
+Instructor: Mohammadreza A. Dehaqani\\
+\textbf{Parisa Mohammadi} \quad 810101509
+\end{minipage}\hfill\begin{minipage}{.24\linewidth}\centering
+\includegraphics[width=1.65cm]{seal.png}\\Summer 1404\\\textbf{Hands-on fMRI}
+\end{minipage}
+\par{\color{jade}\hrule height 1pt}
+\band{Visual field localization in the lateral geniculate nucleus}
+\topic{Scope.} The course archive contains a notebook with timing instructions and example outputs. Its data link is a placeholder. I reconstructed the experimental design using those instructions. For the image analyses I used the MNI152 anatomical template and simulated BOLD signals with known responses. All activation results in this report are validation tests. The participant's activation remains unknown.
+\topic{1. Anatomy.} After orienting the template to canonical axes, I selected the middle axial slice using integer division of the third dimension by two. The 2 mm template has dimensions $99\times117\times95$, giving index 47 with zero-based indexing. Figure~\ref{anat} checks the orientation and display procedure.
+\plotfile{.32}{anatomy}{Middle axial slice of the MNI152 template supplied by Nilearn.}{anat}
+\topic{2. Event matrix.} The localizer has 120 volumes at a repetition time of 2.5 seconds, giving 300 seconds. The first left-field block starts at 8.25 seconds. Each block lasts 13 seconds, alternating between left and right. I assigned a volume according to its onset and set the last seven volumes to rest as specified in the notebook.
+\begin{table}[h!]\centering
+\caption{Two descriptions of the same schedule.}\label{timings}
+\begin{tabular}{lrrr}\toprule
+State & Volume count & Sampled duration (s) & Continuous duration (s)\\\midrule
+Rest &11&27.50&25.75\\
+Left field &57&142.50&143.00\\
+Right field &52&130.00&131.25\\\bottomrule
+\end{tabular}\end{table}
+
+The first sampled left response label occurs at 10 s. Using 10 s as the actual onset would shift the predicted response. I therefore retained the volume table for comparison with the worksheet and used the continuous timings in the fitted models. The final right block ends at 282.5 s after only 1.25 s. This accounts for the uneven exposure in Table~\ref{timings}.
+\clearpage
+\band{3. Hemodynamic response and drift}
+A regressor for each field is obtained by convolving the stimulus blocks with a hemodynamic response function (HRF). Figure~\ref{timing} shows how the predicted contrast changes when the same events are modeled with different HRFs.
+\plotfile{.83}{timing}{Volume labels and predicted left-minus-right signals. The lower traces are model predictions derived from the task schedule.}{timing}
+\plotfile{.72}{designs}{Design matrices with columns standardized for display. The fitted models use the original scales and treat rest as the reference condition.}{dm}
+\begin{table}[h!]\centering\small
+\caption{Design diagnostics and simulated adjusted left-minus-right mean z-scores.}\label{models}
+\begin{tabular}{lrrrr}\toprule
+HRF and drift & Rank & Condition number & Left ROI & Right ROI\\\midrule
+Glover, cosine &9&18.14&$-17.29$&17.01\\
+SPM, cosine &9&20.46&$-12.79$&12.19\\
+Glover, quadratic &5&19.21&$-17.53$&17.28\\
+Glover with derivatives, cosine &13&54.11&$-16.78$&16.32\\\bottomrule
+\end{tabular}\end{table}
+
+All four designs in Figure~\ref{dm} have full column rank before nuisance adjustment. Temporal and dispersion derivatives allow changes in response timing and width, but increase the condition number. The Glover model generated the simulated responses, so its advantage over SPM in Table~\ref{models} cannot establish which HRF fits the real participant better.
+\clearpage
+\band{4. Confound adjustment and model validation}
+\topic{Simulation.} I sampled the template on a compact $44\times36\times13$ grid with 2 mm spacing. Two spherical test regions of radius 4 mm were centered at $(-22,-26,-6)$ and $(22,-26,-6)$ mm. These masks are geometric test fixtures. I added a response of 15 signal units to the side opposite each stimulated field, Gaussian noise with standard deviation 7 and a spatially widespread nuisance term correlated with the left regressor.
+\topic{Model.} For each voxel I fitted the model in Equation~\ref{glm} using 5 mm smoothing and an AR(1) noise model. The two fits differ only in whether the nuisance matrix $C$ is included.
+\begin{equation}\label{glm}
+ y=X_{\mathrm{task}}\beta+D\gamma+C\eta+\epsilon .
+\end{equation}
+The drift matrix $D$ includes the intercept. The 13 columns of $C$ represent CSF, white matter, global signal, framewise displacement, three temporal CompCor terms, three translations and three rotations. I added them directly to the design, so the fitted matrix explicitly records which covariates were used.
+\plotfile{.89}{adjustment}{Simulated left-minus-right z-scores. A widespread positive shift in the unadjusted map largely disappears when the nuisance regressors enter the model.}{adj}
+\begin{table}[h!]\centering\small
+\caption{Simulation results. Counts use a positive display cutoff of $z\geq1.96$.}\label{conf}
+\begin{tabular}{llrrr}\toprule
+Fit & Contrast & Voxels & Left ROI mean z & Right ROI mean z\\\midrule
+Unadjusted & L $>$ R &20,512&$-3.12$&10.76\\
+Unadjusted & R $>$ L &20&3.12&$-10.76$\\
+Adjusted & L $>$ R &773&$-17.29$&17.01\\
+Adjusted & R $>$ L &728&17.29&$-17.01$\\\bottomrule
+\end{tabular}\end{table}
+
+Figure~\ref{adj} and Table~\ref{conf} illustrate the cost of omitting a nuisance variable correlated with the task. The adjusted analysis recovers both injected directions. In real recordings, covariates can also absorb task variance, so a change in voxel count alone cannot identify the better fit.
+\clearpage
+\band{5--6. Directional contrasts and visualization}
+\topic{Contrasts.} I assigned $+1$ to the left-field regressor and $-1$ to the right-field regressor. All other coefficients received zero. I reversed the vector for the second comparison. The notebook verifies numerically that the two z-maps sum to zero before thresholding. These tests compare visual fields. The side of the response is assessed separately by locating the activation in each mask.
+\plotfile{.84}{overlays}{Simulated positive z-scores on the temporal mean of the functional run and the resampled template. The left field drives the right test region and vice versa.}{over}
+I computed the temporal mean along the fourth dimension, retaining the functional affine. For Figure~\ref{over} I resampled the T1 template with linear interpolation and used nearest-neighbor interpolation for binary masks. This requires inputs already aligned in world coordinates. Resampling alone does not register different anatomies.
+\topic{Patch overlap.} I labeled six-connected components above the positive cutoff and saved the portions inside and outside each mask. The left-field contrast intersected all 33 right-mask voxels within a 270-voxel cluster. The reverse contrast intersected all 33 left-mask voxels within a 222-voxel cluster. The overlaps account for 12.2\% and 14.9\% of their respective clusters. Complete mask coverage can coexist with considerable spread beyond the mask.
+ 
+The $1.96$ cutoff is descriptive. It does not control false positives across the volume. A measured LGN localization would require the subject's own registered masks and a stated multiple-comparison procedure.
+\clearpage
+\band{Bonus \quad Stimulus contrasts within each hemisphere}
+The course page gives a repeating sequence of rest, Canio, Magno and Parvo, each lasting 25 seconds. I retained the course spelling of Canio. A 250-volume run at 2.5 s per volume lasts 625 seconds, allowing six complete cycles followed by one rest block. Each condition occupies ten volumes per block. The notebook also mentions a Magno start at 32 seconds. That conflicts with this schedule, which puts the first Magno block at 50 seconds. The real event log is needed to resolve this difference.
+ 
+I generated distinct responses in the two test regions. The left region received amplitudes 4, 13 and 8 for Canio, Magno and Parvo respectively. The right received 5, 8 and 14. This sets up a known reversal for Magno minus Parvo. I fitted all three conditions together, then masked the three directional contrasts separately for each side.
+\plotfile{.89}{bonus}{Six simulated maps. Each panel shows the central slice of the corresponding test sphere. Red denotes a larger response to the first stimulus.}{bonus}
+\begin{table}[h!]\centering
+\caption{Mean signed z within each simulated region.}\label{layers}
+\begin{tabular}{lrr}\toprule
+Comparison & Left region & Right region\\\midrule
+Canio minus Magno &$-15.01$&$-8.26$\\
+Canio minus Parvo &$-8.06$&$-16.08$\\
+Magno minus Parvo &10.00&$-11.10$\\\bottomrule
+\end{tabular}\end{table}
+
+The signs in Figure~\ref{bonus} and Table~\ref{layers} match all six injected orderings. This validates contrast construction and masking. These stimulus preferences do not identify anatomical layers. The test spheres have no internal layer structure, and smoothing can mix signals across tissue boundaries.
+\topic{Materials.} University of Tehran, Hands-on fMRI, Assignment 4, Summer 1404. The anatomical demonstration uses Nilearn's packaged MNI152 template. All functional signals in this report are simulated with random seed 509.
+\end{document}
