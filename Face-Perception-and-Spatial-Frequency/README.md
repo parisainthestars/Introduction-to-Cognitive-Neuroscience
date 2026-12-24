@@ -1,4 +1,4 @@
-# Face Identity Discrimination and Spatial Frequency Analysis
+# Face Perception and Spatial Frequency
 
 **[Introduction to Cognitive Neuroscience](https://bcolabcourses.github.io/ICNSpring2025/assignments/) · University of Tehran · Spring 2025**  
 Assignment 1 · Parisa Mohammadi
