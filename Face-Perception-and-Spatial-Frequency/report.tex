@@ -1,0 +1,134 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=22mm,headheight=15pt]{geometry}
+\usepackage{amsmath,graphicx,xcolor,booktabs,fancyhdr}
+\definecolor{jade}{HTML}{008857}
+\setlength{\parindent}{0pt}\setlength{\parskip}{5pt}
+\pagestyle{fancy}\fancyhf{}\fancyhead[L]{\small Introduction to Cognitive Science}\fancyhead[R]{\small Assignment 1 \quad / \quad \thepage}
+\fancyfoot[C]{\footnotesize 810101509 \qquad University of Tehran \qquad Spring 2025}
+\newcommand{\band}[1]{\par\medskip\noindent\colorbox{jade!10}{\parbox{\dimexpr\linewidth-2\fboxsep}{\large\bfseries #1}}\par}
+\newcommand{\topic}[1]{\par\textbf{#1}\enspace}
+\newcommand{\plotfile}[4]{\begin{figure}[h!]\centering\includegraphics[width=#1\linewidth]{plots/#2.png}\caption{#3}\label{#4}\end{figure}}
+\begin{document}
+\thispagestyle{empty}
+\begin{minipage}{.72\linewidth}\centering
+{\color{jade}\Huge\scshape Introduction to\\ Cognitive Science}\par
+Instructor: Mohammadreza A. Dehaqani\\
+Student number: 810101509
+\end{minipage}\hfill\begin{minipage}{.24\linewidth}\centering
+\includegraphics[width=1.65cm]{seal.png}\\Spring 2025\\\textbf{Assignment 1}
+\end{minipage}
+\par{\color{jade}\hrule height 1pt}
+\band{Phase One \quad Spatial frequency and face identity}
+\topic{Main finding.} Participants distinguished identities more reliably when they saw the intact face. Removing either fine detail or coarse structure reduced sensitivity. The difference between the two filtered conditions was much smaller and depended on the measure used.
+\topic{1. Data and coding.} Each of 38 participants completed 1,344 trials. Of 51,072 trials, 548 lacked a choice and were excluded. The model comparison used 50,524 responses across both block types. The hypothesis tests used the 25,320 valid responses from single-frequency (same) blocks. I matched row $i$ of the demographic file to subject $i$ because the file contains no ID column. The sample included 21 women and 17 men.
+ 
+I counted Hasan and Goli as positive responses for the Abbas--Hasan and Mahnaz--Goli pairs, respectively, following the recorded cue labels. I checked each choice against the side pressed. Within each participant, pair, frequency and block type, I divided positive choices by valid responses at each of seven morph levels. Figure~\ref{fig:fit} shows how the resulting proportions change across the two pairs.
+\plotfile{.88}{fits}{Participant 1, intact images. Each dot represents one morph level. The midpoint is fixed at zero for the simple logistic but can move in the other two fits.}{fig:fit}
+\clearpage
+\band{1. Psychometric fitting and model comparison}
+\topic{Fitting.} Let $L(z)=1/(1+e^{-z})$. I minimized the sum of squared differences between the seven observed proportions and each curve in Equation~\ref{eq:fits}, giving equal weight to morph levels.
+\begin{equation}\label{eq:fits}
+ p_S(x)=\alpha L(\beta x),\quad
+ p_G(x)=\Phi((x-\mu)/s),\quad
+ p_E(x)=\lambda+(1-\lambda)uL(b(x-m)).
+\end{equation}
+Here $\Phi$ is the standard normal CDF. Constraining $\alpha,\lambda,u$ to $[0,1]$ keeps the fitted probabilities valid. The extended model allows a nonzero floor, an adjustable ceiling and a horizontal shift. The Gaussian permits a shift with only two parameters.
+\topic{Comparison.} For AIC I refitted each model by maximizing its Bernoulli likelihood. With $k$ parameters, $h_x$ positive choices and $n_x$ valid responses, the criterion was
+\begin{equation}\label{eq:aic}
+\mathrm{AIC}=2k-2\sum_x [h_x\log p(x)+(n_x-h_x)\log(1-p(x))].
+\end{equation}
+Equation~\ref{eq:aic} penalizes the two additional parameters of the extended curve. I compared models on identical observations within each of $38\times 2\times 3\times 2=456$ cells. Table~\ref{tab:aic} reports the number of cells in which each model had the lowest score.
+\begin{table}[h!]\centering
+\caption{AIC wins by condition. Each pair of rows covers 76 participant--pair fits.}\label{tab:aic}
+\small\begin{tabular}{lllrrr}\toprule
+Block & Band & Pair & Simple & Gaussian & Extended\\\midrule
+Same & IF & Abbas--Hasan &4&29&5\\
+Same & IF & Mahnaz--Goli &8&27&3\\
+Same & LF & Abbas--Hasan &6&28&4\\
+Same & LF & Mahnaz--Goli &9&24&5\\
+Same & HF & Abbas--Hasan &4&23&11\\
+Same & HF & Mahnaz--Goli &6&19&13\\\midrule
+Mixed & IF & Abbas--Hasan &14&18&6\\
+Mixed & IF & Mahnaz--Goli &8&23&7\\
+Mixed & LF & Abbas--Hasan &7&26&5\\
+Mixed & LF & Mahnaz--Goli &5&27&6\\
+Mixed & HF & Abbas--Hasan &3&27&8\\
+Mixed & HF & Mahnaz--Goli &3&23&12\\\midrule
+\multicolumn{3}{l}{Total wins}&77&294&85\\
+\multicolumn{3}{l}{Mean AIC}&103.29&95.72&97.29\\\bottomrule
+\end{tabular}\end{table}
+
+The Gaussian won 64.5\% of comparisons and led in every row. The extended curve was competitive for some high-frequency faces. These are repeated measurements on 38 people, so the win counts are descriptive. For the requested sensitivity tests I retained the least-squares $\beta$ from the simple curve. Its derivative at zero is $\alpha\beta/4$, so $\beta$ alone measures steepness relative to the fitted amplitude.
+\clearpage
+\band{2. Sensitivity from choices and ROC area}
+\topic{Defining a signal.} A positive morph level favors Hasan or Goli. A negative level favors the opposite identity. I excluded the ambiguous zero only for ROC analysis. I averaged the three positive-level choice rates to get the hit rate $H$ and the three negative-level rates to get the false alarm rate $F$. This gives each level equal weight even if responses are missing.
+ 
+Each trial has a binary answer and no confidence rating. Thus the ROC has one observed operating point $(F,H)$ between $(0,0)$ and $(1,1)$. The trapezoid area in Equation~\ref{eq:auc} gives half credit to tied responses.
+\begin{equation}\label{eq:auc}
+s_{\mathrm{ROC}}=\tfrac12 FH+\tfrac12(1-F)(1+H)=\tfrac12(1+H-F).
+\end{equation}
+\plotfile{1}{roc}{Mean ROC points and participant profiles. Each gray line connects one person's scores across intact (IF), low-pass (LF) and high-pass (HF) images. Green lines in the last two panels show means.}{fig:roc}
+\topic{Frequency.} In Figure~\ref{fig:roc}, individual curves vary widely but the average intact advantage is visible for both measures. Mean $\beta$ was 1.953, 0.865 and 0.947 for IF, LF and HF. Mean AUC was 0.870, 0.764 and 0.752, respectively. Relative to filtering, the intact condition gained about 11 percentage points in separability.
+ 
+I averaged the two face-pair scores within each person and band before testing. The Friedman test ranks the three repeated measurements within a person and reduces the influence of extreme slopes. Both omnibus tests detected a band effect, $\chi^2_2=38.58$ for $\beta$ and $\chi^2_2=46.11$ for AUC (both $p<10^{-8}$).
+\topic{Design of follow-up tests.} Paired two-sided $t$ tests estimate mean differences while retaining the participant pairing. For the sex comparison I used Welch's test because the groups are independent and may have unequal variances. I applied Holm correction to the 11 contrasts per measure at 0.05. Intervals in Figure~\ref{fig:tests} are individual 95\% intervals. Table~\ref{tab:tests} gives adjusted probabilities.
+\clearpage
+\band{Five hypotheses tested with both sensitivity measures}
+\plotfile{.94}{contrasts}{Participant-level mean differences. Green indicates significance after Holm correction. D and ND denote dominant and nondominant hands.}{fig:tests}
+\begin{table}[h!]\centering\small
+\caption{Mean differences, test statistics and Holm-adjusted $p$ values. Paired tests have 37 degrees of freedom. Welch degrees of freedom are 28.93 and 26.14.}\label{tab:tests}
+\begin{tabular}{lrrrrrr}\toprule
+&\multicolumn{3}{c}{Simple logistic}&\multicolumn{3}{c}{ROC area}\\
+Contrast & $\Delta\beta$ & $t$ & $p_H$ & $\Delta$AUC & $t$ & $p_H$\\\midrule
+IF - LF & 1.088 & 6.79 & $<0.001$ & 0.106 & 6.62 & $<0.001$\\
+IF - HF & 1.006 & 5.75 & $<0.001$ & 0.117 & 6.72 & $<0.001$\\
+LF - HF & -0.082 & -0.82 & 1.000 & 0.011 & 0.66 & 1.000\\
+Matched - other & -0.157 & -1.13 & 1.000 & -0.015 & -0.68 & 1.000\\
+L - R IF & 0.358 & 1.31 & 1.000 & 0.017 & 1.28 & 1.000\\
+L - R LF & 0.142 & 0.90 & 1.000 & -0.011 & -0.97 & 1.000\\
+L - R HF & -0.287 & -1.05 & 1.000 & 0.006 & 0.52 & 1.000\\
+D - ND IF & -0.162 & -0.58 & 1.000 & -0.014 & -1.06 & 1.000\\
+D - ND LF & -0.179 & -1.14 & 1.000 & 0.005 & 0.43 & 1.000\\
+D - ND HF & 0.282 & 1.03 & 1.000 & -0.007 & -0.61 & 1.000\\
+Women - men & 0.067 & 0.39 & 1.000 & 0.053 & 2.22 & 0.317\\
+\bottomrule\end{tabular}\end{table}
+\topic{Frequency and face pair.} Both intact contrasts survived correction. Neither metric clearly distinguished LF from HF. Averaging over bands, the matched-sex pair scored slightly lower than the other pair. With only one pair per sex, individual face properties could also drive the difference.
+\topic{Response hand.} I refitted each hand separately within pair and band. Neither left-hand use nor dominant-hand use showed a reliable advantage in any band. Only one person was left-handed, making dominance hard to separate from side. The slope ceiling of 8 affected 22 of 456 hand fits and 3 of 456 overall fits. Sparse hand data make steep slopes less precise.
+\topic{Participant sex.} Women averaged 0.819 AUC and men 0.766. The unadjusted $p=0.035$ rose to 0.317 after correction. The evidence does not establish a general advantage for women. A nonsignificant difference also does not establish equivalence.
+\clearpage
+\band{3. Exploratory hypothesis \quad Does ambiguity slow decisions?}
+\topic{Prediction.} At the middle of a morph continuum, neither identity has a clear physical advantage. If participants need more time to resolve competing evidence, responses should be slower at level zero than at the two original faces. This question concerns decision time, so it can reveal a cost even when there is no objectively correct midpoint choice.
+\topic{Estimator.} I used valid same-block trials and combined the two endpoints within each participant, band and pair. Medians reduce the influence of occasional slow responses. For each participant $i$, I calculated the difference in Equation~\ref{eq:time}, in milliseconds, averaging across six conditions $c$.
+\begin{equation}\label{eq:time}
+D_i=\frac{1000}{6}\sum_{c=1}^{6}
+\left[\mathrm{median}(RT_{ic}\mid x=0)-
+\mathrm{median}(RT_{ic}\mid |x|=3)\right].
+\end{equation}
+I tested $H_0:E[D_i]=0$ against a two-sided alternative using one difference per person. This exploratory analysis is separate from the two families of planned comparisons.
+\plotfile{1}{latency}{Difference in median response times averaged over conditions. Every participant took longer at the midpoint. The ordering is by effect size, not subject ID.}{fig:time}
+\topic{Result.} The mean delay was 125.5 ms (95\% CI 99.4 to 151.5 ms), $t(37)=9.76$, $p=8.91\times10^{-12}$. All 38 differences were positive in Figure~\ref{fig:time}. Excluding responses below 150 ms as a check for anticipatory presses gave a similar delay of 128.1 ms (95\% CI 101.8 to 154.4 ms).
+\topic{Interpretation.} The delay is consistent with a harder choice near the center. Familiarity could also contribute because participants trained on the original faces. A follow-up could train equally often on intermediate and extreme images and test whether the same delay persists.
+\topic{Conclusion.} Intact faces supported the most reliable identity judgments. The endpoint comparison also shows that the position along the morph continuum matters for response speed. These conclusions apply to the supplied two face pairs.
+\clearpage
+\band{Phase Two \quad Appearance and shape discrimination}
+\topic{Status.} Experiment designed for student 810101509. No participant responses for this phase accompanied the stimuli. This page describes the protocol and the measurements still needed.
+\topic{Question.} How much change along a face continuum is required to shift a participant's choice from the first reference to the second? Appearance changes concern surface texture, whereas shape changes concern geometry. The two types may differ in how quickly a change becomes noticeable.
+\topic{Stimuli and procedure.} The final digit 9 selects features 9 and 19 in both folders. The supplied images use indices 0 through 99. Positions 10, 20, through 100 therefore correspond to files 9, 19, through 99. Each of the 40 targets appears ten times in a randomized sequence. A trial begins with a 350 ms fixation. The target appears between reference images 0 and 99 from the same folder. The participant presses A for the left reference or L for the right. Breaks occur every 50 trials.
+\topic{Analysis.} Each record contains trial number, condition, image index, key and reaction time. The analysis retains A or L responses with positive finite times and checks for ten observations per target. For each condition, the fraction of L responses at each position $z$ is fitted by least squares to $P(L\mid z)=L(b(z-m))$, where $L$ is the logistic function defined in Phase One. The 50\% point $m$ is the point of subjective equality. Solving for the 25\% and 75\% points gives
+\begin{equation}\label{eq:jnd}
+z_{25}=m-\log(3)/b,\qquad z_{75}=m+\log(3)/b,\qquad
+\mathrm{JND}=\frac{z_{75}-z_{25}}{2}=\frac{\log(3)}{b}.
+\end{equation}
+\begin{table}[h!]\centering
+\caption{Planned measurements. Dashes denote unavailable participant estimates.}\label{tab:bonus}
+\begin{tabular}{lrrcc}\toprule
+Dimension & Feature & Planned trials & PSE & JND\\\midrule
+Appearance &9&100&--&--\\
+Appearance &19&100&--&--\\
+Shape &9&100&--&--\\
+Shape &19&100&--&--\\\bottomrule
+\end{tabular}\end{table}
+
+A smaller JND in Equation~\ref{eq:jnd} means that fewer image steps separate the two choice thresholds. The analysis flags thresholds outside the tested range or fits at the slope ceiling. Without human choices, no ordering of the conditions in Table~\ref{tab:bonus} can be inferred. Even with responses, image steps need not correspond to equal physical changes across features.
+\topic{Source.} University of Tehran, Introduction to Cognitive Science, Assignment 1, April 9, 2025. All Phase One estimates use the accompanying trial and demographic CSV files.
+\end{document}

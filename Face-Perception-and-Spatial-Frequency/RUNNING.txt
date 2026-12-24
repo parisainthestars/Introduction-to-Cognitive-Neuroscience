@@ -1,0 +1,23 @@
+ICN Spring 2025 | Assignment 1 | 810101509
+
+Open report.pdf for the findings. Compile report.tex twice with pdfLaTeX
+from this directory, keeping seal.png and plots/ in place.
+
+Open scripts/HW1.ipynb in Jupyter. Run from scripts/ or the extracted root.
+The saved outputs were computed in Python. Use Python 3.12 with the packages
+in requirements.txt. Input CSVs are in data/. The notebook writes the
+figures to plots/ and detailed tables to results/. The numbered model
+columns in models.csv are maximum-likelihood parameters in function order.
+The alpha and beta columns are the simple least-squares estimates.
+
+Phase Two requires a human session. With the folder structure intact,
+open scripts/experiment.py in PsychoPy Standalone Coder and run it.
+Use A for the left reference and L for the right. Space advances breaks.
+Escape stops early. Archive any partial data/bonus_raw.csv before restarting.
+After a full session rerun the notebook to generate results/bonus_clean.csv,
+results/jnd.csv and plots/bonus.png. Update the last report page with the
+observed results before submitting Phase Two. The schedule and analysis
+were tested separately. The PsychoPy display and keyboard were not tested
+on a participant workstation.
+
+Source: https://bcolabcourses.github.io/ICNSpring2025/assignments/
