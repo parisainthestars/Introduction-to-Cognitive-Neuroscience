@@ -1,0 +1,28 @@
+Parisa Mohammadi | 810101509 | ICN Assignment 2 | Spring 2025
+Open report.pdf or compile report.tex twice with pdfLaTeX in this directory.
+Open scripts/HW2.ipynb in Jupyter. Run from scripts/ or the extracted root.
+Python 3.12 was used. Install requirements.txt in a fresh environment.
+Allow several GB of RAM. The full t-SNE calculation may take several minutes.
+The saved notebook includes the outputs and plots for available recordings.
+CSV sample indices are zero-based. The NPZ labels are zero-based, while
+the exported cluster numbers in CSV tables start at one.
+
+Data provenance
+https://bcolabcourses.github.io/ICNSpring2025/assignments/
+https://drive.google.com/file/d/1TWiaLBifUdOEtxXfl0GhATQFy8kP27Ek/view
+The two files in Sorting_data.rar compared byte for byte equal. singleIT.mat
+is the only copy needed. cl_data.mat is the separate closed-loop recording.
+The ROSS analysis implements a Python counterpart based on
+https://github.com/ramintoosi/ROSS . It did not use the MATLAB GUI.
+The supplied category_based_fano.py is from the course repository
+static_files/assignments/HW2_files/SRC/Python/.
+
+Missing inputs for the pending sections
+Place spikes.mat (assumed MATLAB sample indices), vasatiData.mat
+(neuron x trial x millisecond), Trials.mat (one-based IDs), StmLabels.mat
+(labels 0 to 3) in data/. Check keys and time units before running.
+For the optional visual GLM supply data/visual_features.npy with one row per
+unique stimulus in ascending ID order. The population functions were tested
+with temporary synthetic arrays only. No synthetic results are included.
+The trial-level PAC tests are exploratory. Confirm independence and inspect
+the signal type before interpreting any future outputs.

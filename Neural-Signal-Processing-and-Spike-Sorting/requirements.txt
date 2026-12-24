@@ -1,0 +1,9 @@
+numpy
+pandas
+scipy>=1.13
+matplotlib
+h5py
+scikit-learn>=1.5
+threadpoolctl
+tensorpac
+jupyter

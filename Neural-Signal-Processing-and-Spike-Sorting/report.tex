@@ -1,0 +1,103 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=22mm,headheight=15pt]{geometry}
+\usepackage{amsmath,graphicx,xcolor,booktabs,fancyhdr}
+\definecolor{jade}{HTML}{008857}
+\setlength{\parindent}{0pt}\setlength{\parskip}{5pt}
+\pagestyle{fancy}\fancyhf{}\fancyhead[L]{\small Introduction to Cognitive Science}\fancyhead[R]{\small Assignment 2 \quad / \quad \thepage}
+\fancyfoot[C]{\footnotesize Parisa Mohammadi \quad 810101509 \qquad University of Tehran \qquad Spring 2025}
+\newcommand{\band}[1]{\par\medskip\noindent\colorbox{jade!10}{\parbox{\dimexpr\linewidth-2\fboxsep}{\large\bfseries #1}}\par}
+\newcommand{\topic}[1]{\par\textbf{#1}\enspace}
+\newcommand{\plotfile}[4]{\begin{figure}[h!]\centering\includegraphics[width=#1\linewidth]{plots/#2.png}\caption{#3}\label{#4}\end{figure}}
+\begin{document}
+\thispagestyle{empty}
+\begin{minipage}{.72\linewidth}\centering
+{\color{jade}\Huge\scshape Introduction to\\ Cognitive Science}\par
+Instructor: Mohammadreza A. Dehaqani\\
+\textbf{Parisa Mohammadi} \quad 810101509
+\end{minipage}\hfill\begin{minipage}{.24\linewidth}\centering
+\includegraphics[width=1.65cm]{seal.png}\\Spring 2025\\\textbf{Assignment 2}
+\end{minipage}
+\par{\color{jade}\hrule height 1pt}
+\band{Phase One \quad Extracellular activity and spike sorting}
+\topic{Scope.} The sorting archive contains two byte-identical recordings. I analysed the common signal with two detection methods. The closed-loop session is a separate recording. Ground-truth events, the population raster, stimulus labels and visual features were unavailable. Sections 4--6 therefore give methods and a proof only.
+\topic{1. Voltage and noise.} The 71,698,898 samples at 30 kHz span 2,389.96 s. The mean is 9.83 and the standard deviation is 391.42 in recorded units. The histogram in Figure~\ref{raw} has a central peak and long uneven tails extending from $-9828$ to $7284$. A single Gaussian is a poor description of the entire trace. Slow voltage shifts and large transients contribute to its spread, so the raw standard deviation would be a poor detection scale.
+\plotfile{.92}{trace}{Full-session extrema in 200 ms bins, sample histogram, and the same 40 ms segment before and after filtering. The dashed line marks the positive threshold.}{raw}
+\topic{2. Detection.} I applied a seventh-order Butterworth high-pass filter at 300 Hz in both directions. Overlapping margins reduced edge effects during chunked filtering. For the filtered signal $x$, the threshold in Equation~\ref{cut} uses the median to reduce sensitivity to isolated large excursions.
+\begin{equation}\label{cut}
+\widehat{\sigma}_n=\mathrm{median}(|x|)/0.6745=27.07,\qquad
+\theta=5\widehat{\sigma}_n=135.33.
+\end{equation}
+I kept 16,731 positive maxima at or above this cutoff with complete 2 ms margins on both sides. Each waveform contains 121 samples including the peak. This rule allows multiple maxima from one transient.
+\clearpage
+\band{2.1 \quad Principal components and cluster selection}
+I centered the waveforms and retained the directions of greatest variance. PC1, PC2 and PC3 account for 26.40\%, 20.75\% and 11.84\%, respectively, or 58.98\% together. I ran K-means with ten starts at each $K$ and estimated the silhouette on a fixed sample of 2,500 events.
+\plotfile{.81}{pca}{All three projections for each candidate partition. Rows run from two to six clusters. The large separation on PC1 is driven by comparatively few observations.}{pc}
+The silhouette scores for $K=2$ through 6 were 0.856, 0.406, 0.383, 0.386 and 0.390. Figure~\ref{pc} favors two groups geometrically, but their sizes are very unequal (16,583 and 148). The next check asks whether these groups behave like individual neurons.
+\clearpage
+\band{2.2 \quad Waveform quality and threshold sensitivity}
+\plotfile{1}{waveforms}{Every detected waveform and the two PCA cluster averages. Time zero marks the selected positive maximum.}{waves}
+The smaller group has a large trough and rebound after the selected peak (Figure~\ref{waves}). In every waveform of this group the largest absolute excursion occurred more than ten samples away from the alignment point. Even in the large group this happened in 67.8\% of events. A local positive maximum can lie on the shoulder of a much larger event.
+\plotfile{1}{diagnostics}{Short intervals, peak amplitudes across the session and the number of detections remaining as the threshold increases.}{qc}
+\topic{Refractory check.} Within the two groups, 46.5\% and 72.8\% of successive intervals were shorter than 1 ms (Figure~\ref{qc}). Such frequent short intervals make a clean single-unit interpretation implausible. Possible explanations include overlapping sources, noise and multiple threshold crossings from the same transient.
+\topic{Alternative cutoff.} Setting $\theta'=0.9\max x=3272.87$ retained just one event. With one waveform, fitting two or more clusters is undefined. This cutoff makes the recording practically unusable for sorting because a single extreme value determines the scale.
+\topic{Ground truth.} The sorting archive lacks \texttt{spikes.mat}. The notebook includes one-to-one matching of ordered detections and reference events within 1 ms, with a tolerance sweep from 0.25 to 2 ms. The F1 score $2TP/(2TP+FP+FN)$ penalizes duplicate detections and missed spikes without relying on the many empty samples. Event times alone cannot validate unit identity.
+\clearpage
+\band{2.3 \quad Nonlinear features and sorting stability}
+\plotfile{1}{embedding}{K-means partitions in the two-dimensional t-SNE embedding. The last panel summarizes the silhouette scores in each feature space.}{tsne}
+I used all waveforms, perplexity 30 and 500 iterations. The highest t-SNE silhouette was 0.410 at $K=3$ with 5,291, 4,554 and 6,886 events. The adjusted Rand index comparing this solution with the PCA partition was 0.0018. The two partitions barely agree beyond chance. The embedding emphasizes local neighbors and changes distances, so Figure~\ref{tsne} cannot establish an improvement in biological accuracy. Replacing the features also leaves the original event times unchanged.
+\band{3. ROSS workflow reproduced in Python}
+I used the ROSS source as a guide for a separate Python analysis. MATLAB and the ROSS interface were unavailable. The counts below refer to the implementation in the notebook.
+ 
+The second detector uses a fourth-order 300--3000 Hz Butterworth bandpass, negative peaks beyond five robust noise scales (105.88 units), a 20-sample minimum separation and 40 samples before and 59 after the peak. It retained 25,758 events. The change in polarity, bandwidth and separation rule explains why this differs from the first detector.
+\plotfile{.9}{templates}{Group means and 10th--90th percentile envelopes. The second group has a much larger rebound. The vertical scales differ.}{templates}
+\clearpage
+\band{3.1 \quad Denoising and re-sorting}
+I compared K-means partitions of five PC scores using the Calinski--Harabasz criterion for $K=2,\ldots,6$. The initial maximum was 10,862.69 at $K=2$ (25,715 and 43 events). The five-group score was close at 10,816.79. The waveform differences in Figure~\ref{templates} are therefore more informative than treating the winning count as fixed.
+\plotfile{.78}{sorting}{Automatic groups, the denoising preview, peaks over the raw voltage envelope and the mean waveforms after splitting the larger group.}{sorting}
+The ROSS denoising rule divides each distance from the five-dimensional centroid by the largest distance. A threshold of 0.85 removed one event. The other 85\% setting controls the preview sample only. Re-sorting the retained members of the larger group gave six subgroups of sizes 9,160, 3,062, 1,320, 3,680, 41 and 8,452. This is the upper search boundary, so it provides weak evidence for a specific neuron count.
+\plotfile{.48}{lifetime}{PC1 and PC2 against recording time. The rare, distant events are visible separately from the dense group.}{life}
+Figures~\ref{sorting} and~\ref{life} show why a cutoff relative to the most extreme observation can leave substantial heterogeneity in the retained waveforms.
+\clearpage
+\band{4--6 \quad Category analyses and the PSTH proof}
+\topic{Data boundary.} The voltage trace has no image labels. The closed-loop tags identify sections and trial outcomes, but cannot distinguish faces, bodies, natural objects and artificial objects. The notebook requires \texttt{vasatiData.mat}, \texttt{Trials.mat} and \texttt{StmLabels.mat} to estimate the following quantities.
+\topic{4. Sufficient statistic.} For $n$ independent repetitions of the same piecewise-constant Poisson process, let $X_{ij}$ count spikes in bin $j$ of width $\Delta_j$ on trial $i$. With independent increments and $T_j=\sum_i X_{ij}$, the joint likelihood factors as
+\begin{equation}\label{proof}
+L(\lambda;X)=
+\underbrace{\prod_{i,j}\frac{\Delta_j^{X_{ij}}}{X_{ij}!}}_{\text{independent of }\lambda}
+\prod_j e^{-n\Delta_j\lambda_j}\lambda_j^{T_j}.
+\end{equation}
+By factorization, $T$ is sufficient for the bin rates. Since the normalized PSTH is $T_j/(n\Delta_j)$, it retains exactly the same information for fixed exposures. Equation~\ref{proof} does not imply sufficiency for arbitrary within-bin timing. For example, two different rate profiles can have the same integrated intensity in every bin.
+\topic{Variability.} The notebook uses neuron 1 for 10 ms PSTHs. For 100--300 ms counts it uses the course helper to calculate category means and variances for every neuron. It weights each common mean-count stratum by its smallest category size. This balances the rate distribution when comparing variance-to-mean ratios. Zero means are excluded.
+\topic{5. Decoding and geometry.} A linear SVM uses five folds grouped by image, with training-only standardization. The full-window outputs are overall accuracy and four recalls. For temporal generalization, training and testing span eleven 50 ms bins. A narrow diagonal would suggest changing codes, whereas broad off-diagonal transfer would support a shared readout across time.
+ 
+The analysis estimates discrete mutual information in bits for neuron 1. It uses 199 image-label permutations and the maximum statistic for each time analysis. Signed $d'$ compares all six category pairs using the mean difference divided by the root mean variance. A large absolute value indicates separation for that neuron. Population decoding may still succeed when this single cell is weak.
+ 
+For each bin the notebook correlates Euclidean distances between image-mean population vectors with binary category distances using Kendall's $\tau_b$. A Gaussian identity-link model compares visual-only and joint predictors by the increase in $R^2$. This step also needs image features. Shared images make distance entries dependent, so ordinary independent-row significance tests would be inappropriate.
+\topic{6. Coupling.} The notebook compares Tensorpac with direct phase-bin entropy and Canolty vector length. The former measures departure from a uniform amplitude distribution over phase, while the latter is sensitive to amplitude scale and cancellation between opposite preferred phases. It also computes Welch spectra. Short spike trains limit low-frequency resolution, and filtering spikes can create apparent coupling. No category ranking can be inferred without the missing trials.
+\clearpage
+\band{Phase Two \quad Did closed-loop optimization improve firing?}
+\topic{Design.} Ponce et al.\ (2019) used responses to guide the next generation of synthetic images. If optimization is specific to those images, their responses should improve relative to the natural reference section. A rise common to both sections could reflect recording drift or a general change in responsiveness.
+ 
+I parsed 434,086 spikes and matched 20,659 successful presentations to their onset and offset tags. Of 206 blocks, 205 contained 64 successful main trials. Block 206 had nine. I assigned it zero rates in the exported tables and excluded it from inference, because its zero is imposed by the assignment.
+\plotfile{.98}{evolution}{Raw responses, baseline-corrected responses and main minus reference differences. Thin traces show individual blocks. Thick curves use nine-block moving means for display only.}{evolve}
+\topic{Timing.} I used the paper's 70--200 ms response window and subtracted the 0--60 ms rate. Both rates are scaled by their own exposure. At the specified 30 kHz the median tagged display duration was 78.83 ms and the median within-section onset spacing was 162.2 ms. The nominal 100 ms display and 200 ms spacing therefore do not match these timestamps. I repeated the raw comparison over 70--150 ms to reduce overlap with subsequent presentations.
+ 
+Figure~\ref{evolve} shows a rising main response, but the early rate also rose. The distinction matters because repeated rapid presentations may carry activity from the preceding image into the early interval.
+\clearpage
+\band{Phase Two \quad Results and alternative fitness}
+\plotfile{1}{timing}{Mean firing in 10 ms bins in the first and last 20 valid blocks. Changes are visible even in the earliest bins.}{time}
+\begin{table}[h!]\centering\small
+\caption{Block means and linear trends in spikes/s. Slopes are per 100 blocks. Intervals use Newey--West standard errors with eight lags.}\label{results}
+\begin{tabular}{lrrrr}\toprule
+Measure & First 20 & Last 20 & Slope & 95\% interval\\\midrule
+Main, raw &43.05&57.37&7.37&[6.10, 8.63]\\
+Reference, raw &49.02&61.44&5.16&[3.21, 7.12]\\
+Raw difference & $-5.97$&$-4.07$&2.20&[0.78, 3.62]\\
+Main, corrected &3.13&0.98&$-0.22$&[$-1.59$, 1.15]\\
+Corrected difference &6.90&2.04&$-1.52$&[$-3.17$, 0.13]\\
+Short raw difference &$-2.13$&$-2.81$&0.59&[$-0.81$, 1.99]\\\bottomrule
+\end{tabular}\end{table}
+\topic{Interpretation.} The raw gap narrowed over the session ($p=0.0024$), consistent with some improvement relative to references. However, the corrected main trend was close to zero ($p=0.752$), the corrected gap did not increase ($p=0.071$), and the shorter raw comparison was inconclusive ($p=0.405$). Figure~\ref{time} and Table~\ref{results} support an increase in absolute firing. They leave the contribution of image optimization uncertain. This one session cannot establish a population effect.
+\topic{Alternative fitness.} I would repeat each candidate image in randomized positions and optimize the lower confidence bound of its response relative to interleaved controls. For paired differences $D$ across $r$ repeats, use $F=\bar D-1.96s_D/\sqrt r$ as a conservative score. This penalizes images that win because of a single burst. The final images would target repeatable selectivity relative to the controls. I would evaluate them again on held-out repetitions to measure selection bias. The trimmed data lack candidate identities for this test.
+\topic{Sources.} University of Tehran, Introduction to Cognitive Science, Assignment 2 (May 13, 2025). Toosi et al.\ (2021), Scientific Reports, ROSS software at \texttt{github.com/ramintoosi/ROSS}. King and Dehaene (2014), Trends in Cognitive Sciences 18, 203--210. Ponce et al.\ (2019), Cell 177, 999--1009, doi:10.1016/j.cell.2019.04.005.
+\end{document}
