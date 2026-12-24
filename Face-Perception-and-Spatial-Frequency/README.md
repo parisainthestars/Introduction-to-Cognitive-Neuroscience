@@ -116,12 +116,6 @@ Excluding responses faster than 150 ms gave a similar mean delay of 128.1 ms. Am
 
 ---
 
-## Follow-up Experiment
-
-I designed a [400-trial PsychoPy experiment](scripts/experiment.py) to compare changes in facial shape and surface appearance. The notebook estimates where the two references are equally likely to be chosen and how much the face needs to change for a participant to notice a difference.
-
-The [stimuli](stimulus/) and [trial schedule](results/schedule.csv) are included. No participant responses are available for this phase, so the results above cover the first experiment only.
-
 ## Running the Analysis
 
 From this project folder, use Python 3.12 and run
