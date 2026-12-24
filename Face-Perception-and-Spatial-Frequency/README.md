@@ -114,7 +114,6 @@ Excluding responses faster than 150 ms gave a similar mean delay of 128.1 ms. Am
 - **Signal detection.** I learned why two-choice responses give only one observed ROC point and how to calculate AUC from hit and false alarm rates.
 - **Experimental design.** I could not score a correct identity at the midpoint, but that same blend helped me measure how ambiguity affected decision time.
 
----
 
 ## Running the Analysis
 
