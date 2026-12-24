@@ -1,0 +1,36 @@
+Parisa Mohammadi | 810101509 | Assignment 3 | EEG Processing
+
+Open report.pdf. To rebuild, run pdflatex report.tex twice from the archive
+root, with seal.png and plots/ in place. The six figures are separate PNGs.
+
+Open scripts/HW3.ipynb in Jupyter. Run from scripts/ or the extracted root.
+The notebook outputs and all statistical analyses use the ten actual course
+recordings. The compressed caches sub01.npz through sub10.npz contain all
+filtered epochs before rejection, the central IDs, retention mask and extra
+trigger count. No network access is needed for the main notebook.
+For a raw-data rerun, download sub01.mat through sub10.mat into data/ from
+https://drive.google.com/drive/folders/1s98k8tObTwOhbjXk30eyIzjKUb8ptqNt
+The notebook uses a MAT file in preference to its cache. drive_ids.json
+contains individual Google Drive IDs. Do not mix altered inputs with the
+original cached analysis. The course electrode chart is included.
+https://bcolabcourses.github.io/ICNSpring2025/assignments/HW3
+
+The model comparison is exploratory. The original course folder lacked
+an image manifest. The model.npz matrices use two candidate orderings from
+https://huggingface.co/datasets/Haitao999/things-eeg/tree/main/Image_set/training_images
+See image_manifest.csv for exact filenames and source checksums. The two
+rows per layer are the upper triangles for images 1–9 and 2–10 per class.
+Both use dollhouses first. No original stimulus identity is asserted.
+To regenerate model.npz, install torch and Pillow and place the 20 images
+listed in the manifest together in one folder. Download the official checkpoint
+https://s3.amazonaws.com/cornet-models/cornet_s-1d3f7974.pth
+Run python scripts/features.py IMAGE_FOLDER CHECKPOINT_PATH
+The script verifies the checkpoint checksum before loading. The unmodified
+architecture and license are from https://github.com/dicarlolab/CORnet
+https://arxiv.org/abs/1909.06161
+
+results/quality.csv records exclusions. erp.csv and timecourses.csv hold
+group means. group.npz includes participant estimates, time vectors and
+adjusted probabilities. ERP and spectral p values cover nonnegative times.
+specificity.npz stores within-class permutation results by mapping then
+layer (V1, V2, V4, IT). Times are milliseconds. Voltage is in microvolts.

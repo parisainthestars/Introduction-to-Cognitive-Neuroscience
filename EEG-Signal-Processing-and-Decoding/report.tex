@@ -1,0 +1,101 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=22mm,headheight=15pt]{geometry}
+\usepackage{amsmath,graphicx,xcolor,booktabs,fancyhdr}
+\definecolor{jade}{HTML}{008857}
+\setlength{\parindent}{0pt}\setlength{\parskip}{5pt}
+\pagestyle{fancy}\fancyhf{}\fancyhead[L]{\small Introduction to Cognitive Science}\fancyhead[R]{\small Assignment 3 \quad / \quad \thepage}
+\fancyfoot[C]{\footnotesize Parisa Mohammadi \quad 810101509 \qquad University of Tehran \qquad Spring 2025}
+\newcommand{\band}[1]{\par\medskip\noindent\colorbox{jade!10}{\parbox{\dimexpr\linewidth-2\fboxsep}{\large\bfseries #1}}\par}
+\newcommand{\topic}[1]{\par\textbf{#1}\enspace}
+\newcommand{\plotfile}[4]{\begin{figure}[h!]\centering\includegraphics[width=#1\linewidth]{plots/#2.png}\caption{#3}\label{#4}\end{figure}}
+\begin{document}
+\thispagestyle{empty}
+\begin{minipage}{.72\linewidth}\centering
+{\color{jade}\Huge\scshape Introduction to\\ Cognitive Science}\par
+Instructor: Mohammadreza A. Dehaqani\\
+\textbf{Parisa Mohammadi} \quad 810101509
+\end{minipage}\hfill\begin{minipage}{.24\linewidth}\centering
+\includegraphics[width=1.65cm]{seal.png}\\Spring 2025\\\textbf{EEG Processing}
+\end{minipage}
+\par{\color{jade}\hrule height 1pt}
+\band{Assignment 3 \quad Face and dollhouse responses in EEG}
+\topic{Main finding.} A classifier distinguished faces from dollhouses most accurately in the 160--180 ms interval. Accuracy reached 66.3\% for images held out of training. A simpler comparison of mean voltage showed an earlier difference, from 100 to 132 ms. The two measurements answer different questions about the same trials.
+\topic{1. What does EEG measure?} Scalp electrodes measure voltage differences. Synchronized postsynaptic currents from many similarly oriented cortical neurons can add together and produce a measurable field. The short sampling interval makes EEG useful for asking when categories diverge. Because fields spread through tissue, a scalp maximum cannot identify a unique cortical generator.
+\topic{2. Trial reconstruction.} Each matrix had 63 voltage rows and one trigger row. I split it into 2,001-sample epochs covering $-500$ to $+1500$ ms at 1 kHz. I read the code at zero-based sample 500. Codes 4361--4369 indicated dollhouses and 4961--4969 indicated faces. Five additional nonzero markers away from the alignment point were ignored to avoid counting the same epoch twice.
+ 
+The brief mentions 80 presentations, although $18\times4=72$. Table~\ref{qc} uses the observed counts. Some participants had extra repetitions, which I retained when the trial passed quality control.
+\begin{table}[h!]\centering\small
+\caption{Epoch accounting. The last two columns count retained trials.}\label{qc}
+\begin{tabular}{lrrrr}\toprule
+Participant & Epochs & Rejected & Dollhouse & Face\\\midrule
+01&72&5&33&34\\02&72&1&36&35\\03&73&0&36&37\\04&72&7&33&32\\05&73&0&36&37\\
+06&75&0&36&39\\07&74&0&38&36\\08&72&3&36&33\\09&74&1&36&37\\10&72&0&36&36\\\midrule
+Total&729&17&356&356\\\bottomrule
+\end{tabular}\end{table}
+
+I computed each participant's condition means separately. This gave equal group weight to the ten participants even though they retained different numbers of epochs.
+\clearpage
+\band{2. Preprocessing and statistical comparisons}
+\topic{Reference and filters.} I interpreted the voltage values as volts and converted them to microvolts. I used the supplied EasyCap diagram to assign channel positions, excluding channel 20 (IO) from the average reference and the scalp analyses. The last row contains triggers, so I did not treat it as Oz. The matrices lack electrode names. All regional interpretations depend on the diagram matching the recorded order.
+ 
+I retained the online 0.1 Hz high-pass setting. A fourth-order 45 Hz Butterworth low-pass applied forward and backward suppressed high-frequency noise before reducing the sample rate to 250 Hz. Filtering each epoch independently avoided spreading the discontinuities between concatenated segments. I subtracted each channel's mean from $-200$ to 0 ms, excluding stimulus onset.
+\topic{Artifacts.} I rejected a trial if the peak-to-peak voltage reached 200 $\mu$V on any voltage channel between $-200$ and 600 ms. This keeps the epoch boundaries outside the rejection window. I avoided ICA because reliable identification of eye components would require more evidence about the channel labels and continuous recording. Smaller residual artifacts may remain.
+\topic{Inference.} For each family of contrasts I applied all $2^{10}=1024$ participant sign patterns to the difference curves and used the largest absolute one-sample $t$ statistic in each permutation. This controls the family-wise error rate within each map under sign symmetry. The different analysis families were tested separately. The shaded bands represent one standard error across participants.
+\band{3. Event-related potentials}
+\plotfile{.97}{erp}{Average of P7, P8, PO7 and PO8 under the supplied channel map. Black dots denote corrected differences. Gray shading marks 140--200 ms.}{erp}
+In Figure~\ref{erp}, dollhouses produced a more negative early response. At 124 ms, the means were $-2.87$ and $-0.79$ $\mu$V for dollhouses and faces respectively. The corrected contrast was significant from 100 to 132 ms (minimum $p=0.002$). In the separate 140--200 ms average, the face-minus-dollhouse difference was $0.105$ $\mu$V (95\% CI $[-0.490,0.700]$, $p=0.689$). This montage does not show a reliable face-selective negativity in that window.
+\clearpage
+\band{4. Time--frequency analysis}
+\topic{Method.} I convolved each retained posterior-channel epoch with four-cycle complex Morlet wavelets centered at 6, 8, \ldots, 42 Hz. I averaged squared magnitudes across the four channels, then normalized each trial by its own mean power from $-300$ to $-100$ ms at that frequency. Equation~\ref{db} expresses the change in decibels.
+\begin{equation}\label{db}
+D_i(f,t)=10\log_{10}\!\left(\frac{P_i(f,t)}{\overline{P_i(f)}_{\rm baseline}}\right).
+\end{equation}
+I averaged these changes within participant and category. This includes both phase-locked responses and activity that varies in phase across trials. The test covered all 19 frequencies and 31 nonnegative time centers through 600 ms.
+\plotfile{1}{power}{Posterior power relative to baseline. The first two panels share a color scale. The difference panel has its own scale. The black dot indicates the single surviving comparison.}{tf}
+\begin{table}[h!]\centering\small
+\caption{Descriptive mean power changes in dB across 0--600 ms.}\label{bands}
+\begin{tabular}{lrrr}\toprule
+Band & Dollhouse & Face & Face minus dollhouse\\\midrule
+Alpha (8--12 Hz)&$-0.617$&$-0.174$&$+0.444$\\
+Beta (14--28 Hz)&$-0.841$&$-0.537$&$+0.304$\\
+Low gamma (30--40 Hz)&$-0.756$&$-0.817$&$-0.061$\\\bottomrule
+\end{tabular}\end{table}
+
+\topic{Interpretation.} The largest reliable distinction in Figure~\ref{tf} occurred at 12 Hz and 180 ms. Dollhouses averaged $-1.15$ dB and faces $-0.18$ dB ($p=0.0469$ corrected). Both showed a reduction relative to baseline, with a smaller reduction for faces. Alpha changes may accompany shifts in visual engagement, but this design cannot isolate attention from stimulus properties.
+
+Table~\ref{bands} shows a similar descriptive beta difference and little separation in low gamma. No beta or gamma bin survived correction. The 45 Hz filter limits inference near the upper edge. The isolated alpha result also merits caution because neighboring wavelets overlap in time and frequency.
+\clearpage
+\band{5. Multivariate pattern analysis}
+\topic{Testing unseen images.} I averaged the scalp voltages in consecutive 20 ms bins. In fold $j$, the test set contained every repetition of face $j$ and dollhouse $j$. For each of nine folds I estimated channel means, scales and category centroids from the training images only. I assigned test patterns to the nearer standardized centroid. I averaged the two recalls within a fold and gave each fold equal weight. Chance balanced accuracy was 50\%.
+\plotfile{1}{decoding}{Temporal decoding, cross-time generalization and spatial decoding. The thin gray lines connect scores from the same participant. Black dots indicate corrected temporal effects.}{mvpa}
+\topic{Temporal decoding.} Figure~\ref{mvpa} shows three above-chance bins after correction over 40 time bins. The 160--180 ms interval reached 66.3\% ($p=0.0117$). The 540--560 and 560--580 ms intervals reached 58.7\% and 55.5\% ($p=0.0156$ and $0.0293$). The earlier peak coincides with a weak mean voltage contrast in the same interval. A spatial pattern can differ even when positive and negative changes cancel in an electrode average.
+\topic{Generalization.} I also tested each classifier at every other time using the original training-time normalization. No cell survived correction over the entire $40\times40$ matrix (minimum $p=0.0801$). The matrix therefore gives insufficient evidence for a stable code across time. More comparisons explain why the diagonal test can detect effects that the full matrix misses.
+\begin{table}[h!]\centering\small
+\caption{Spatial decoding from the average pattern over 100--250 ms.}\label{areas}
+\begin{tabular}{llrr}\toprule
+Region & Channel numbers & Accuracy & Adjusted $p$\\\midrule
+Frontal & 3, 4, 11, 12, 33, 34 &54.1\%&0.510\\
+Central & 5, 6, 35, 36, 49, 50 &55.1\%&0.383\\
+Posterior & 9, 10, 15, 16, 59, 60 &57.5\%&0.057\\
+All scalp & 62 channels &58.9\%&0.100\\\bottomrule
+\end{tabular}\end{table}
+
+The posterior subset had the highest accuracy among equal-sized regions in Table~\ref{areas}. None passed the four-test correction. These comparisons test each region against chance and cannot establish superiority over another region. The late temporal bins could include responses to subsequent images in the rapid stream.
+\clearpage
+\band{6. Representational geometry and CORnet-S}
+\topic{EEG dissimilarity.} For each participant and bin I averaged repetitions of each image, producing 18 scalp patterns. I used one minus the Pearson correlation between patterns for each image pair. The upper triangle contains 153 distinct pairs. The category model assigns zero to within-category pairs and one to between-category pairs.
+\topic{Model inputs.} The course folder provides trigger IDs but no original image files or image manifest. For an exploratory comparison I used THINGS-EEG2 training folders 00437 (dollhouse) and 00497 (face). Each contains ten images. Under one-based global ordering, codes 4361--4369 and 4961--4969 correspond to the first nine files per folder. I also tested files 2--10 to assess a one-position indexing shift. Neither mapping is independently confirmed by the course files.
+ 
+I resized the candidate images to $224\times224$, applied ImageNet normalization and used the published pretrained CORnet-S in evaluation mode. I flattened the final output of each visual stage and computed correlation distances in the same image order as the EEG.
+\plotfile{.91}{rdms}{The binary category model, the mean EEG dissimilarities across 140--200 ms and four CORnet-S stages for the first candidate mapping. White lines separate categories. Each panel has its own scale.}{rdm}
+In Figure~\ref{rdm}, the diagonal is zero by construction. The face block in the EEG panel contains relatively small distances, indicating similar scalp patterns across several faces. The contrast between within- and between-category pairs can itself generate a model correlation even when individual image identities are mismatched.
+\clearpage
+\band{6.1 \quad Timing and image-specific evidence}
+I correlated the ranked upper triangles at each time using Spearman's $\rho$ and tested correlations across participants. The EEG category correlation survived correction at 150, 170 and 270 ms. It peaked at 170 ms ($\rho=0.248$, $p=0.0215$), agreeing with the temporal decoding maximum.
+\plotfile{1}{rsa}{EEG correlations with the category model and the candidate image models. Black dots mark corrected effects. Layer tests jointly cover both mappings, four layers and all time bins.}{rsa}
+For the first mapping, V1, V2, V4 and IT all peaked at 170 ms with correlations of 0.283, 0.283, 0.313 and 0.306. V4 had the largest numerical peak. Figure~\ref{rsa} provides no clear progression from early to late layers. Ranking the peaks does not test whether the layers differ significantly.
+\plotfile{.88}{specificity}{Observed correlation minus the mean under 1,999 permutations of image identity within each category. Category membership remains fixed.}{spec}
+I applied each relabeling to both axes of a model matrix, preserving pair dependencies. I tested excess fit using the maximum across mappings, layers and times. Neither candidate mapping showed reliable image-specific alignment (minimum adjusted $p=0.532$ and $0.275$). Figure~\ref{spec} therefore supports a cautious reading of the raw correlations.
+\topic{Conclusion.} The strongest evidence is for a category distinction around 170 ms. The data do not establish which CORnet-S layer best explains individual stimulus responses. That question requires the verified stimulus list and a direct layer comparison.
+\topic{Sources.} University of Tehran, Introduction to Cognitive Science, Assignment 3 and EasyCap TC32 channel chart (2025 course materials). Kubilius et al., CORnet-S, arXiv:1909.06161. Candidate images from the THINGS-EEG2 mirror maintained by Haitao999. Source links and file checks are in the accompanying README and manifest.
+\end{document}
