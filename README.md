@@ -106,7 +106,7 @@ The participant scans were unavailable, so I reconstructed the task schedule and
 
 ## Running the Notebooks
 
-I used **Python 3.12** and **Jupyter**. Each folder has its own `requirements.txt` and setup instructions. For example, to run the EEG project from the repository root, use
+I used **Python 3.12**. For example, to run the EEG project from the repository root, use
 
 ```bash
 cd EEG-Signal-Processing-and-Decoding
@@ -114,4 +114,3 @@ python -m pip install -r requirements.txt
 jupyter notebook scripts/HW3.ipynb
 ```
 
-All four notebooks include saved outputs. Rerunning the spike sorting project requires the [original recordings](Neural-Signal-Processing-and-Spike-Sorting/data/). The EEG notebook uses cached epochs, and the fMRI notebook runs in *simulation mode* by default.
